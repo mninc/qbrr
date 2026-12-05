@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/autobrr/go-qbittorrent"
@@ -40,11 +41,21 @@ func NewClient() (Client, error) {
 		Host:     host,
 		Username: os.Getenv("QBITTORRENT_USERNAME"),
 		Password: os.Getenv("QBITTORRENT_PASSWORD"),
+		// API key auth (qBittorrent >= 5.2) takes precedence over username/password.
+		APIKey: strings.TrimSpace(os.Getenv("QBITTORRENT_API_KEY")),
 	}
 
 	client := qbittorrent.NewClient(config)
 	if err := client.Login(); err != nil {
 		return nil, fmt.Errorf("failed to authenticate with qBittorrent: %w", err)
+	}
+
+	// Login is a no-op when an API key is set, so make one request to
+	// fail fast if the key is wrong or qBittorrent is too old.
+	if config.APIKey != "" {
+		if _, err := client.GetAppVersion(); err != nil {
+			return nil, fmt.Errorf("failed to authenticate with qBittorrent using API key: %w", err)
+		}
 	}
 
 	return &clientImpl{Client: client}, nil

@@ -51,6 +51,7 @@ You can specify qBittorrent connection details using environment variables:
 - `QBITTORRENT_HOST`
 - `QBITTORRENT_USERNAME`
 - `QBITTORRENT_PASSWORD`
+- `QBITTORRENT_API_KEY` (qBittorrent v5.2.0+; used instead of username/password when set)
 
 ### Global Options
 
